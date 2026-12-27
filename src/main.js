@@ -1,120 +1,63 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const path = require("node:path");
-const mineflayer = require("mineflayer");
+const fs = require("node:fs/promises");
+const { spawn } = require("node:child_process");
 
-const MAX_BOTS = 40;
-const bots = new Map();
 let mainWindow;
-
-function isPrivateTestHost(host) {
-  const value = String(host || "").trim().toLowerCase();
-  if (value === "localhost" || value.endsWith(".local")) return true;
-
-  const parts = value.split(".").map(Number);
-  if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) {
-    return false;
-  }
-  return parts[0] === 10 ||
-    (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
-    (parts[0] === 192 && parts[1] === 168) ||
-    (parts[0] === 127);
-}
-
-function sendState() {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  mainWindow.webContents.send("bots:state", [...bots.values()].map(({ bot, ...entry }) => entry));
-}
-
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1000,
-    height: 720,
-    minWidth: 760,
-    minHeight: 560,
-    webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true
-    }
+    width: 1080, height: 760, minWidth: 820, minHeight: 620,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 }
-
-ipcMain.handle("bots:start", async (_event, config) => {
-  const host = String(config.host || "").trim();
-  const port = Number(config.port || 25565);
-  const usernames = Array.isArray(config.usernames) ? config.usernames : [];
-  const autoJump = Boolean(config.autoJump);
-
-  if (!isPrivateTestHost(host)) {
-    throw new Error("For safety, this test build only connects to localhost or private-network hosts.");
-  }
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid server port.");
-  if (bots.size + usernames.length > MAX_BOTS) throw new Error(`Maximum supported instances: ${MAX_BOTS}.`);
-
-  for (const rawName of usernames) {
-    const username = String(rawName).trim();
-    if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) throw new Error(`Invalid Minecraft username: ${username}`);
-    if (bots.has(username)) continue;
-
-    const entry = { username, status: "connecting", host, port, bot: null, error: null };
-    bots.set(username, entry);
-    sendState();
-
-    try {
-      const bot = mineflayer.createBot({
-        host,
-        port,
-        username,
-        auth: "offline",
-        hideErrors: false
-      });
-      entry.bot = bot;
-      bot.once("spawn", () => { entry.status = "online"; sendState(); });
-      bot.on("kicked", reason => { entry.status = "kicked"; entry.error = String(reason); sendState(); });
-      bot.on("error", error => { entry.status = "error"; entry.error = error.message; sendState(); });
-      bot.on("end", () => { entry.status = "stopped"; sendState(); });
-
-      if (autoJump) {
-        const timer = setInterval(() => {
-          if (entry.status !== "online" || !entry.bot) return;
-          entry.bot.setControlState("jump", true);
-          setTimeout(() => {
-            if (entry.bot && entry.status === "online") entry.bot.setControlState("jump", false);
-          }, 250);
-        }, 10000);
-        bot.once("end", () => clearInterval(timer));
-      }
-    } catch (error) {
-      entry.status = "error";
-      entry.error = error.message;
-    }
-    sendState();
-    await new Promise(resolve => setTimeout(resolve, 1200));
-  }
-  return [...bots.keys()];
+ipcMain.handle("dialog:choosePrism", async () => {
+  const r = await dialog.showOpenDialog(mainWindow, { title: "Select Prism Launcher executable", properties: ["openFile"], filters: [{ name: "Prism Launcher", extensions: ["exe"] }] });
+  return r.canceled ? null : r.filePaths[0];
 });
-
-ipcMain.handle("bots:stop", async (_event, username) => {
-  const entry = bots.get(String(username));
-  if (entry?.bot) entry.bot.quit("Stopped from launcher");
-  bots.delete(String(username));
-  sendState();
-  return true;
+ipcMain.handle("dialog:chooseInstances", async () => {
+  const r = await dialog.showOpenDialog(mainWindow, { title: "Select Prism instances folder", properties: ["openDirectory"] });
+  return r.canceled ? null : r.filePaths[0];
 });
-
-ipcMain.handle("bots:stopAll", async () => {
-  for (const entry of bots.values()) {
-    if (entry.bot) entry.bot.quit("Stopped from launcher");
+ipcMain.handle("instances:scan", async (_event, folder) => {
+  if (!folder) throw new Error("Choose your Prism instances folder first.");
+  const root = path.resolve(String(folder));
+  const entries = await fs.readdir(root, { withFileTypes: true });
+  const result = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const instancePath = path.join(root, entry.name);
+    try { await fs.access(path.join(instancePath, "instance.cfg")); result.push({ id: entry.name, path: instancePath }); } catch {}
   }
-  bots.clear();
-  sendState();
-  return true;
+  return result.sort((a, b) => a.id.localeCompare(b.id));
 });
-
+function validateServer(value) {
+  const server = String(value || "").trim();
+  if (!server) return "";
+  if (server.length > 260 || /\s/.test(server) || !/^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(server)) throw new Error("Enter a valid server address, optionally followed by :port.");
+  const p = server.match(/:(\d+)$/);
+  if (p && (Number(p[1]) < 1 || Number(p[1]) > 65535)) throw new Error("Server port must be between 1 and 65535.");
+  return server;
+}
+ipcMain.handle("instances:launch", async (_event, config) => {
+  const prismPath = path.resolve(String(config.prismPath || ""));
+  const instanceId = String(config.instanceId || "");
+  const instancesDir = path.resolve(String(config.instancesDir || ""));
+  const profile = String(config.profile || "").trim();
+  const server = validateServer(config.server);
+  if (!prismPath.toLowerCase().endsWith("prismlauncher.exe")) throw new Error("Select the official prismlauncher.exe file.");
+  await fs.access(prismPath);
+  if (!/^[A-Za-z0-9._ -]{1,100}$/.test(instanceId)) throw new Error("Invalid Prism instance ID.");
+  await fs.access(path.join(instancesDir, instanceId, "instance.cfg"));
+  if (profile.length > 200) throw new Error("Account profile name is too long.");
+  const args = ["--launch", instanceId];
+  if (server) args.push("--server", server);
+  if (profile) args.push("--profile", profile);
+  const child = spawn(prismPath, args, { cwd: path.dirname(prismPath), windowsHide: false, stdio: "ignore" });
+  child.once("error", e => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("launcher:error", e.message); });
+  child.once("spawn", () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("launcher:launched", instanceId); });
+  child.unref();
+  return { instanceId, pid: child.pid || null };
+});
 app.whenReady().then(createWindow);
-app.on("window-all-closed", () => {
-  for (const entry of bots.values()) if (entry.bot) entry.bot.quit("Launcher closed");
-  if (process.platform !== "darwin") app.quit();
-});
+app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
