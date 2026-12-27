@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("launcher", {
+  downloadPrism: () => ipcRenderer.invoke("setup:downloadPrism"),
+  openPrism: path => ipcRenderer.invoke("setup:openPrism", path),
   choosePrism: () => ipcRenderer.invoke("dialog:choosePrism"),
   chooseInstances: () => ipcRenderer.invoke("dialog:chooseInstances"),
   scan: folder => ipcRenderer.invoke("instances:scan", folder),
