@@ -1,8 +1,9 @@
 const { contextBridge, ipcRenderer } = require("electron");
-
 contextBridge.exposeInMainWorld("launcher", {
-  start: config => ipcRenderer.invoke("bots:start", config),
-  stop: username => ipcRenderer.invoke("bots:stop", username),
-  stopAll: () => ipcRenderer.invoke("bots:stopAll"),
-  onState: callback => ipcRenderer.on("bots:state", (_event, state) => callback(state))
+  choosePrism: () => ipcRenderer.invoke("dialog:choosePrism"),
+  chooseInstances: () => ipcRenderer.invoke("dialog:chooseInstances"),
+  scan: folder => ipcRenderer.invoke("instances:scan", folder),
+  launch: config => ipcRenderer.invoke("instances:launch", config),
+  onLaunched: callback => ipcRenderer.on("launcher:launched", (_event, id) => callback(id)),
+  onError: callback => ipcRenderer.on("launcher:error", (_event, message) => callback(message))
 });
