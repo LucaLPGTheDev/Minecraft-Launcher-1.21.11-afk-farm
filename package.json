@@ -1,0 +1,17 @@
+{
+  "name": "minecraft-multi-instance-test-launcher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop launcher scaffold for controlled Minecraft protocol-client testing on private servers.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mineflayer": "^4.31.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
