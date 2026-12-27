@@ -1,39 +1,43 @@
-# Minecraft Multi-Instance Test Launcher
+# Minecraft Multi-Instance Launcher
 
-A starter Electron desktop app for managing up to 40 **headless Mineflayer protocol clients** against a private Minecraft test server.
+A Windows-installable Electron desktop app for managing up to 40 **headless Mineflayer protocol clients** against a private Minecraft test server.
 
-## Features in this scaffold
+## Included
 
+- Windows NSIS installer build.
 - Individual selection and launch.
-- Batch launch presets: 1, 5, 10, 20, and 40.
-- Instances start sequentially with a short delay.
-- Stop an individual instance or all instances.
+- Batch presets: 1, 5, 10, 20, and 40.
+- Sequential instance startup and individual/all stop controls.
 - Optional Auto Jump every 10 seconds.
-- Displays each username and connection state.
-- Host guard restricts connections to localhost and private-network addresses.
+- Per-instance username and connection status.
+- Host guard for localhost and private-network addresses.
 
-## Requirements
+## Build the Windows installer
 
-- Node.js 20 or newer
-- A private Minecraft server you control, configured for offline-mode testing if using these test usernames
+Requirements: Node.js 20+ and npm.
 
-## Run
+```bash
+npm install
+npm run dist:win
+```
+
+The installer is written to `dist/`. On GitHub, open **Actions → Build Windows installer → Run workflow**. After the run succeeds, download the `minecraft-multi-instance-launcher-windows` artifact from that workflow run. The artifact contains the installer executable.
+
+Pushing changes to `main` that affect `package.json`, `src/`, or this workflow also triggers a build.
+
+## Run from source
 
 ```bash
 npm install
 npm start
 ```
 
-## Important scope notes
+## Authentication and account scope
 
-This is a **headless protocol-client** launcher, not a graphical Minecraft launcher. Headless clients do not render frames, so a 10 FPS cap is not meaningful for them. A separate graphical mode with a 10 FPS limit has not been implemented in this initial scaffold.
+This build supports username-only **offline-mode testing**. It does not crack accounts, steal credentials, bypass Microsoft/Mojang authentication, or turn offline usernames into authenticated premium accounts. Username-only connections work only when the server owner has deliberately configured the server for offline-mode testing. Use a private server you own or have permission to test.
 
-Offline usernames are accepted only by servers configured to allow offline-mode connections. This app does not bypass Mojang/Microsoft authentication or make offline accounts work on online-mode servers.
+## Important product distinction
 
-Use only on a private test server you own or are authorized to test. Do not point multi-instance load tests at public servers.
+This installer opens a desktop launcher, but the current instances are **headless protocol clients**, not full graphical Minecraft game windows. Headless clients do not render frames, so a 10 FPS cap does not apply. A Dawn-style graphical client requires a separate integration with a legitimate Minecraft installation and client-side modifications; that is not included in this build.
 
-## Current limitations
-
-- The UI is a first working scaffold; connection profiles, persistent settings, logs, and packaging are not yet included.
-- The host guard is a basic local/private-network restriction, not a substitute for server-side access controls.
-- The graphical Minecraft instance mode and its FPS cap remain future work.
+Do not use multi-instance tests against public servers. The private-host restriction is a basic guard, not a replacement for server-side access controls.
