@@ -18,11 +18,11 @@ The **Open Prism / Create instance** button opens Prism's main window. Prism's d
 
 Choose **Microsoft account** to use an account profile already configured in Prism. Leave the identity field empty to use Prism's default account. Enter one profile name to use it for all selected instances, or one profile per selected instance in selection order.
 
-### Offline username
+### Offline username for local testing
 
-Choose **Offline username** to pass Prism's official `--offline <username>` launch option. Enter one unique Minecraft username (3–16 letters, numbers, or underscores) per selected instance, and provide a server address.
+Choose **Offline username** to pass Prism's official `--offline <username>` launch option. This app restricts this mode to `localhost`, loopback, RFC1918 private IPv4 addresses, and `.local` hostnames. Enter one unique Minecraft username (3–16 letters, numbers, or underscores) per selected instance.
 
-This mode works only when the destination server is configured to accept offline-mode connections. It does not authenticate players to online-mode servers and is not a replacement for Microsoft authentication. Prism's current development source implements this CLI option; update Prism if the installed release does not recognize it.
+This mode is intended for local/private-LAN test servers configured to accept offline-mode connections. It cannot authenticate players to online-mode servers and is not a replacement for Microsoft authentication. Prism's current development source implements this CLI option; update Prism if the installed release does not recognize it.
 
 ## Build
 
