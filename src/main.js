@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const { spawn } = require("node:child_process");
@@ -6,11 +6,21 @@ const { spawn } = require("node:child_process");
 let mainWindow;
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1080, height: 760, minWidth: 820, minHeight: 620,
+    width: 1080, height: 800, minWidth: 820, minHeight: 620,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 }
+ipcMain.handle("setup:downloadPrism", () => shell.openExternal("https://prismlauncher.org/download/windows/"));
+ipcMain.handle("setup:openPrism", async (_event, prismPath) => {
+  const exe = path.resolve(String(prismPath || ""));
+  if (!exe.toLowerCase().endsWith("prismlauncher.exe")) throw new Error("Select the official prismlauncher.exe file first.");
+  await fs.access(exe);
+  const child = spawn(exe, [], { cwd: path.dirname(exe), windowsHide: false, stdio: "ignore" });
+  child.once("error", e => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("launcher:error", e.message); });
+  child.unref();
+  return true;
+});
 ipcMain.handle("dialog:choosePrism", async () => {
   const r = await dialog.showOpenDialog(mainWindow, { title: "Select Prism Launcher executable", properties: ["openFile"], filters: [{ name: "Prism Launcher", extensions: ["exe"] }] });
   return r.canceled ? null : r.filePaths[0];
@@ -34,8 +44,8 @@ ipcMain.handle("instances:scan", async (_event, folder) => {
 function validateServer(value) {
   const server = String(value || "").trim();
   if (!server) return "";
-  if (server.length > 260 || /\s/.test(server) || !/^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(server)) throw new Error("Enter a valid server address, optionally followed by :port.");
-  const p = server.match(/:(\d+)$/);
+  if (server.length > 260 || /\\s/.test(server) || !/^[a-zA-Z0-9.-]+(?::\\d{1,5})?$/.test(server)) throw new Error("Enter a valid server address, optionally followed by :port.");
+  const p = server.match(/:(\\d+)$/);
   if (p && (Number(p[1]) < 1 || Number(p[1]) > 65535)) throw new Error("Server port must be between 1 and 65535.");
   return server;
 }
