@@ -1,61 +1,43 @@
 const $ = id => document.getElementById(id);
-let state = [];
-
-function parsedNames() {
-  return $("names").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-}
-
-function render() {
-  $("count").textContent = `${state.filter(x => ["connecting", "online"].includes(x.status)).length} / 40 active`;
-  const body = $("instances");
-  const names = [...new Set(parsedNames())];
-  const rows = names.map(name => {
-    const current = state.find(x => x.username === name);
-    const status = current?.status || "ready";
-    return `<tr>
-      <td><input type="checkbox" class="pick" value="${escapeHtml(name)}" ${current && status !== "stopped" ? "disabled" : ""}></td>
-      <td>${escapeHtml(name)}</td>
-      <td class="status">${escapeHtml(status)}${current?.error ? ` — ${escapeHtml(current.error)}` : ""}</td>
-      <td>${current && status !== "stopped" ? `<button data-stop="${escapeHtml(name)}">Stop</button>` : "—"}</td>
-    </tr>`;
-  });
-  body.innerHTML = rows.length ? rows.join("") : '<tr><td colspan="4" class="empty">Add usernames above to prepare instances.</td></tr>';
-  body.querySelectorAll("[data-stop]").forEach(button => button.addEventListener("click", async () => {
-    await window.launcher.stop(button.dataset.stop);
-  }));
-}
-
+let instances = [];
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-
-async function launch(names) {
-  try {
-    $("message").textContent = "Starting selected instances one by one…";
-    await window.launcher.start({
-      host: $("host").value,
-      port: $("port").value,
-      usernames: names,
-      autoJump: $("autoJump").checked
-    });
-    $("message").textContent = "Launch requests completed.";
-  } catch (error) {
-    $("message").textContent = error.message;
-  }
+function render() {
+  $("instanceCount").textContent = String(instances.length);
+  const body = $("instances");
+  body.innerHTML = instances.length ? instances.map(item =>
+    '<tr><td><input type="checkbox" class="pick" value="' + escapeHtml(item.id) + '"></td><td>' +
+    escapeHtml(item.id) + '</td><td>' + escapeHtml(item.path) + '</td><td><button data-launch="' +
+    escapeHtml(item.id) + '">Launch</button></td></tr>'
+  ).join("") : '<tr><td colspan="4" class="empty">No Prism instances found. Select the correct folder and scan again.</td></tr>';
+  body.querySelectorAll("[data-launch]").forEach(b => b.addEventListener("click", () => launchOne(b.dataset.launch)));
 }
-
-document.querySelectorAll("[data-batch]").forEach(button => {
-  button.addEventListener("click", () => launch(parsedNames().slice(0, Number(button.dataset.batch))));
+function config(id) {
+  return { prismPath: $("prismPath").value.trim(), instancesDir: $("instancesDir").value.trim(), instanceId: id, server: $("server").value.trim(), profile: $("profile").value.trim() };
+}
+async function launchOne(id) {
+  try {
+    $("message").textContent = "Starting " + id + "…";
+    await window.launcher.launch(config(id));
+    $("message").textContent = "Launch requested for " + id + ".";
+  } catch (e) { $("message").textContent = e.message; }
+}
+$("choosePrism").addEventListener("click", async () => { const p = await window.launcher.choosePrism(); if (p) $("prismPath").value = p; });
+$("chooseInstances").addEventListener("click", async () => { const p = await window.launcher.chooseInstances(); if (p) $("instancesDir").value = p; });
+$("scan").addEventListener("click", async () => {
+  try {
+    $("message").textContent = "Scanning Prism instances…";
+    instances = await window.launcher.scan($("instancesDir").value.trim());
+    render();
+    $("message").textContent = "Found " + instances.length + " Prism instance(s).";
+  } catch (e) { $("message").textContent = e.message; instances = []; render(); }
 });
-$("launchSelected").addEventListener("click", () => {
-  const names = [...document.querySelectorAll(".pick:checked")].map(x => x.value);
-  if (!names.length) return $("message").textContent = "Select at least one ready username.";
-  launch(names);
+$("launchSelected").addEventListener("click", async () => {
+  const selected = [...document.querySelectorAll(".pick:checked")].map(x => x.value);
+  if (!selected.length) { $("message").textContent = "Select at least one instance."; return; }
+  for (const id of selected) { await launchOne(id); await new Promise(resolve => setTimeout(resolve, 2500)); }
 });
-$("stopAll").addEventListener("click", async () => {
-  await window.launcher.stopAll();
-  $("message").textContent = "All instances stopped.";
-});
-$("names").addEventListener("input", render);
-window.launcher.onState(next => { state = next; render(); });
+window.launcher.onLaunched(id => { $("message").textContent = "Prism accepted the launch request for " + id + "."; });
+window.launcher.onError(message => { $("message").textContent = "Launch error: " + message; });
 render();
