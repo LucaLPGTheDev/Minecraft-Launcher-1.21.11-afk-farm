@@ -3,7 +3,7 @@ let instances = [];
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
 }
-function identities() { return $("identities").value.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean); }
+function identities() { return $("identities").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean); }
 function authMode() { return $("authMode").value; }
 function render() {
   $("instanceCount").textContent = String(instances.length);
@@ -30,7 +30,7 @@ function updateIdentityHelp() {
 }
 $("authMode").addEventListener("change", updateIdentityHelp);
 $("generateIdentities").addEventListener("click", async () => {
-  try { const names = await window.launcher.generateIdentities(); $("identities").value = names.join("\\n"); $("authMode").value = "offline"; updateIdentityHelp(); $("message").textContent = "Generated 40 unique 16-character uppercase usernames."; }
+  try { const names = await window.launcher.generateIdentities(); $("identities").value = names.join("\n"); $("authMode").value = "offline"; updateIdentityHelp(); $("message").textContent = "Generated 40 unique 16-character uppercase usernames."; }
   catch (error) { $("message").textContent = error.message; }
 });
 $("choosePrism").addEventListener("click", async () => { const selected = await window.launcher.choosePrism(); if (selected) $("prismPath").value = selected; });
