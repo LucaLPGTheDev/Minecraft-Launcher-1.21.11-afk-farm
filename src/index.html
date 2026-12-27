@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Test Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">PRIVATE SERVER TESTING</p>
+        <h1>Minecraft Multi-Instance Launcher</h1>
+        <p class="sub">Headless protocol clients · up to 40 instances</p>
+      </div>
+      <span id="count">0 / 40 active</span>
+    </header>
+
+    <section class="panel">
+      <h2>Connection</h2>
+      <div class="row">
+        <label>Server host<input id="host" value="127.0.0.1" autocomplete="off"></label>
+        <label>Port<input id="port" type="number" value="25565" min="1" max="65535"></label>
+      </div>
+      <label>Test usernames (one per line)<textarea id="names" rows="5" placeholder="TestBot01&#10;TestBot02"></textarea></label>
+      <div class="row checks">
+        <label><input id="autoJump" type="checkbox"> Auto Jump (every 10 seconds)</label>
+      </div>
+      <p class="note">Offline usernames work only when the target server is configured for offline-mode testing. This does not bypass online authentication.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Instances</h2><span>Select individual entries or use a batch preset.</span></div>
+      <div class="actions">
+        <button data-batch="1">Launch 1</button>
+        <button data-batch="5">Launch 5</button>
+        <button data-batch="10">Launch 10</button>
+        <button data-batch="20">Launch 20</button>
+        <button data-batch="40">Launch 40</button>
+        <button id="launchSelected" class="primary">Launch selected</button>
+        <button id="stopAll" class="danger">Stop all</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Username</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="instances"><tr><td colspan="4" class="empty">Add usernames above to prepare instances.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <p id="message" role="status"></p>
+    <footer>Headless clients do not render frames, so an FPS cap does not apply. A separate graphical-client mode is not included in this initial scaffold.</footer>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
