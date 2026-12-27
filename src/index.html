@@ -11,27 +11,26 @@
   <main>
     <header><div><p class="eyebrow">GRAPHICAL INSTANCE MANAGER</p><h1>Minecraft Multi-Instance Launcher</h1><p class="sub">Launch real Minecraft windows through Prism Launcher.</p></div><span id="instanceCount">0</span></header>
     <section class="panel">
-      <h2>Prism Launcher setup</h2>
-      <label>Prism Launcher executable<div class="input-action"><input id="prismPath" placeholder="C:\Program Files\Prism Launcher\prismlauncher.exe"><button id="choosePrism">Browse</button></div></label>
-      <label>Prism instances folder<div class="input-action"><input id="instancesDir" placeholder="...\PrismLauncher\instances"><button id="chooseInstances">Browse</button></div></label>
+      <h2>First-time setup</h2>
+      <p class="note">1. Install Prism. 2. Open it and sign in. 3. Create an instance with Prism's Add Instance button. 4. Return here and scan the instances folder.</p>
+      <div class="actions"><button id="downloadPrism" class="primary">Get Prism Launcher</button><button id="openPrism">Open Prism / Create instance</button></div>
+      <label>Prism Launcher executable<div class="input-action"><input id="prismPath" placeholder="Path to prismlauncher.exe"><button id="choosePrism">Browse</button></div></label>
+      <label>Prism instances folder<div class="input-action"><input id="instancesDir" placeholder="PrismLauncher\\instances"><button id="chooseInstances">Browse</button></div></label>
       <button id="scan" class="primary">Scan instances</button>
-      <p class="note">Create Minecraft instances and sign in to your account inside Prism Launcher first.</p>
     </section>
     <section class="panel">
       <h2>Launch settings</h2>
-      <div class="row">
-        <label>Server address (optional)<input id="server" placeholder="play.example.net or play.example.net:25565"></label>
-        <label>Prism account profile (optional)<input id="profile" placeholder="Profile name as shown in Prism"></label>
-      </div>
-      <p class="note">Leave the server blank to open Minecraft normally. Authentication is handled by Prism.</p>
+      <label>Server address (optional)<input id="server" placeholder="play.example.net or play.example.net:25565"></label>
+      <label>Prism account profile names — one per line<textarea id="profiles" rows="4" placeholder="ProfileNameOne&#10;ProfileNameTwo"></textarea></label>
+      <p class="note">Leave the profile list empty to use Prism's default account. Enter one profile to use it for all selected instances, or one line per selected instance in selection order. These must be account profiles already authenticated in Prism; these are not offline/cracked usernames.</p>
     </section>
     <section class="panel">
-      <div class="section-title"><h2>Available instances</h2><span>Select one or more. Each launches in its own Minecraft window.</span></div>
+      <div class="section-title"><h2>Available instances</h2><span>Each selected instance launches in its own Minecraft window.</span></div>
       <div class="actions"><button id="launchSelected" class="primary">Launch selected</button></div>
-      <div class="table-wrap"><table><thead><tr><th></th><th>Instance ID</th><th>Folder</th><th>Action</th></tr></thead><tbody id="instances"><tr><td colspan="4" class="empty">Choose your Prism instances folder, then scan.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Instance ID</th><th>Folder</th><th>Action</th></tr></thead><tbody id="instances"><tr><td colspan="4" class="empty">Create an instance in Prism, then scan.</td></tr></tbody></table></div>
     </section>
     <p id="message" role="status">Ready.</p>
-    <footer>Each game needs its own Prism instance entry. Start with one or two game windows on older PCs. Close Minecraft windows normally to stop them.</footer>
+    <footer>Prism's supported command line launches existing instances; it does not expose a documented create-instance command. This app opens Prism for the official creation flow rather than writing undocumented internal files. Start with one game window on older PCs. Close Minecraft windows normally to stop them.</footer>
   </main>
   <script src="renderer.js"></script>
 </body>
