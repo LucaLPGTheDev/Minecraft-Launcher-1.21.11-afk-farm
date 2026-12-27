@@ -45,11 +45,11 @@
       <label>Account mode
         <select id="authMode">
           <option value="microsoft">Microsoft account</option>
-          <option value="offline">Offline username (offline-mode servers only)</option>
+          <option value="offline">Offline username (localhost/private LAN test servers only)</option>
         </select>
       </label>
       <label>Server address (required for offline username mode)
-        <input id="server" placeholder="play.example.net or play.example.net:25565">
+        <input id="server" placeholder="localhost:25565 or 192.168.1.20:25565">
       </label>
       <label id="identityLabel" for="identities">Prism account profile names</label>
       <textarea id="identities" rows="4" placeholder="MicrosoftProfileOne&#10;MicrosoftProfileTwo"></textarea>
@@ -76,7 +76,7 @@
 
     <p id="message" role="status">Ready.</p>
     <footer>
-      Offline usernames use Prism's supported offline launch mode and can join only servers configured for offline-mode connections. They cannot join online-mode servers without valid Microsoft authentication. Prism must support the --offline command-line option; older releases may need updating. Start with one game window on older PCs. Close each Minecraft window normally to stop it.
+      Offline usernames use Prism's supported offline launch mode and are restricted here to localhost/private-LAN test servers. They cannot join online-mode servers without valid Microsoft authentication. Prism must support the --offline command-line option; older releases may need updating. Start with one game window on older PCs. Close each Minecraft window normally to stop it.
     </footer>
   </main>
   <script src="renderer.js"></script>
