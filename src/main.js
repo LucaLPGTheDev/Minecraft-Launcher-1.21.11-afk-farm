@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const { spawn } = require("node:child_process");
-const { validateServer, validateOfflineName, validateInstanceId } = require("./validation");
+const { validateServer, validateOfflineServer, validateOfflineName, validateInstanceId } = require("./validation");
 
 let mainWindow;
 
@@ -87,7 +87,6 @@ ipcMain.handle("instances:launch", async (_event, config = {}) => {
   const prismPath = path.resolve(String(config.prismPath || ""));
   const instanceId = validateInstanceId(config.instanceId);
   const instancesDir = path.resolve(String(config.instancesDir || ""));
-  const server = validateServer(config.server);
   const authMode = config.authMode === "offline" ? "offline" : "microsoft";
 
   if (!prismPath.toLowerCase().endsWith("prismlauncher.exe")) {
@@ -98,18 +97,15 @@ ipcMain.handle("instances:launch", async (_event, config = {}) => {
 
   const args = ["--launch", instanceId];
 
-  if (server) args.push("--server", server);
-
   if (authMode === "offline") {
     const offlineName = validateOfflineName(config.identity);
-    if (!server) {
-      throw new Error("Enter a server address when using an offline username.");
-    }
-    // Official Prism CLI option: --offline <player name>.
-    args.push("--offline", offlineName);
+    const server = validateOfflineServer(config.server);
+    args.push("--server", server, "--offline", offlineName);
   } else {
+    const server = validateServer(config.server);
     const profile = String(config.identity || "").trim();
     if (profile.length > 200) throw new Error("Account profile name is too long.");
+    if (server) args.push("--server", server);
     if (profile) args.push("--profile", profile);
   }
 
