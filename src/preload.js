@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("launcher", {
   downloadPrism: () => ipcRenderer.invoke("setup:downloadPrism"),
+  generateIdentities: () => ipcRenderer.invoke("identities:generate"),
   openPrism: path => ipcRenderer.invoke("setup:openPrism", path),
   choosePrism: () => ipcRenderer.invoke("dialog:choosePrism"),
   chooseInstances: () => ipcRenderer.invoke("dialog:chooseInstances"),
