@@ -9,75 +9,31 @@
 </head>
 <body>
   <main>
-    <header>
-      <div>
-        <p class="eyebrow">GRAPHICAL INSTANCE MANAGER</p>
-        <h1>Minecraft Multi-Instance Launcher</h1>
-        <p class="sub">Launch real Minecraft windows through Prism Launcher.</p>
-      </div>
-      <span id="instanceCount">0</span>
-    </header>
-
+    <header><div><p class="eyebrow">GRAPHICAL INSTANCE MANAGER</p><h1>Minecraft Multi-Instance Launcher</h1><p class="sub">Launch real Minecraft windows through Prism Launcher.</p></div><span id="instanceCount">0</span></header>
     <section class="panel">
       <h2>First-time setup</h2>
-      <p class="note">1. Install Prism. 2. Sign in if you use a Microsoft account. 3. Create an instance with Prism's Add Instance button. 4. Return here and scan the instances folder.</p>
-      <div class="actions">
-        <button id="downloadPrism" class="primary">Get Prism Launcher</button>
-        <button id="openPrism">Open Prism / Create instance</button>
-      </div>
-      <label>Prism Launcher executable
-        <div class="input-action">
-          <input id="prismPath" placeholder="Path to prismlauncher.exe">
-          <button id="choosePrism">Browse</button>
-        </div>
-      </label>
-      <label>Prism instances folder
-        <div class="input-action">
-          <input id="instancesDir" placeholder="PrismLauncher\instances">
-          <button id="chooseInstances">Browse</button>
-        </div>
-      </label>
+      <p class="note">Install Prism, create a base instance in Prism, then select its executable and instances folder here. Batch instance creation is not implemented yet.</p>
+      <div class="actions"><button id="downloadPrism" class="primary">Get Prism Launcher</button><button id="openPrism">Open Prism / Create instance</button></div>
+      <label>Prism Launcher executable<div class="input-action"><input id="prismPath" placeholder="Path to prismlauncher.exe"><button id="choosePrism">Browse</button></div></label>
+      <label>Prism instances folder<div class="input-action"><input id="instancesDir" placeholder="PrismLauncher\\instances"><button id="chooseInstances">Browse</button></div></label>
       <button id="scan" class="primary">Scan instances</button>
     </section>
-
     <section class="panel">
       <h2>Launch settings</h2>
-      <label>Account mode
-        <select id="authMode">
-          <option value="microsoft">Microsoft account</option>
-          <option value="offline">Offline username (localhost/private LAN test servers only)</option>
-        </select>
-      </label>
-      <label>Server address (required for offline username mode)
-        <input id="server" placeholder="localhost:25565 or 192.168.1.20:25565">
-      </label>
+      <label>Account mode<select id="authMode"><option value="microsoft">Microsoft account</option><option value="offline">Offline username (localhost/private LAN test servers only)</option></select></label>
+      <label>Server address (required for offline username mode)<input id="server" placeholder="localhost:25565 or 192.168.1.20:25565"></label>
       <label id="identityLabel" for="identities">Prism account profile names</label>
-      <textarea id="identities" rows="4" placeholder="MicrosoftProfileOne&#10;MicrosoftProfileTwo"></textarea>
-      <p id="identityNote" class="note">Leave empty to use Prism's default account. Enter one profile name to use it for all selected instances, or one profile per selected instance in selection order. Profiles must already be authenticated in Prism.</p>
+      <div class="actions"><button id="generateIdentities">Generate 40 random usernames</button></div>
+      <textarea id="identities" rows="8" placeholder="One identity per line"></textarea>
+      <p id="identityNote" class="note">Generated usernames are exactly 16 random uppercase letters A–Z, with no duplicates. Offline mode is only for local/private-LAN servers configured for offline authentication.</p>
     </section>
-
     <section class="panel">
-      <div class="section-title">
-        <h2>Available instances</h2>
-        <span>Each selected instance launches in its own Minecraft window.</span>
-      </div>
-      <div class="actions">
-        <button id="launchSelected" class="primary">Launch selected</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th></th><th>Instance ID</th><th>Folder</th><th>Action</th></tr></thead>
-          <tbody id="instances">
-            <tr><td colspan="4" class="empty">Create an instance in Prism, then scan.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div class="section-title"><h2>Available instances</h2><span>Each selected instance launches in its own Minecraft window.</span></div>
+      <div class="actions"><button id="launchSelected" class="primary">Launch selected</button></div>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Instance ID</th><th>Folder</th><th>Action</th></tr></thead><tbody id="instances"><tr><td colspan="4" class="empty">Create an instance in Prism, then scan.</td></tr></tbody></table></div>
     </section>
-
     <p id="message" role="status">Ready.</p>
-    <footer>
-      Offline usernames use Prism's supported offline launch mode and are restricted here to localhost/private-LAN test servers. They cannot join online-mode servers without valid Microsoft authentication. Prism must support the --offline command-line option; older releases may need updating. Start with one game window on older PCs. Close each Minecraft window normally to stop it.
-    </footer>
+    <footer>Offline usernames cannot authenticate to online-mode servers and do not replace Microsoft authentication. Prism must support its offline launch option. Start with one game window on older PCs. Close each Minecraft window normally to stop it.</footer>
   </main>
   <script src="renderer.js"></script>
 </body>
