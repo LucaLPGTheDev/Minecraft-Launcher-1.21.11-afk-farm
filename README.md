@@ -4,17 +4,25 @@ A Windows Electron dashboard for launching separate graphical Minecraft instance
 
 ## First-time setup
 
-1. Click **Get Prism Launcher** in the dashboard and install Prism from https://prismlauncher.org/download/windows/.
-2. Open Prism and sign in with your Minecraft account.
+1. Install Prism from https://prismlauncher.org/download/windows/.
+2. If using Microsoft authentication, sign in to your Minecraft account in Prism.
 3. In Prism, use **Add Instance** to create a Minecraft instance and wait for setup to finish.
 4. In this dashboard, select `prismlauncher.exe` and Prism's `instances` folder.
 5. Click **Scan instances**, select one or more distinct instances, then launch.
 
 The **Open Prism / Create instance** button opens Prism's main window. Prism's documented CLI supports launching existing instances and importing archives, but does not document a command to create a new instance. This app therefore uses Prism's official instance-creation UI instead of writing undocumented internal instance files.
 
-## Launch profiles
+## Account modes
 
-The account profile field accepts one name per line. Leave it empty to use Prism's default account. Enter one line to apply the same Prism profile to all selected instances, or exactly one line per selected instance in selection order. Profiles must already be authenticated in Prism. This does not provide cracked/offline authentication.
+### Microsoft account
+
+Choose **Microsoft account** to use an account profile already configured in Prism. Leave the identity field empty to use Prism's default account. Enter one profile name to use it for all selected instances, or one profile per selected instance in selection order.
+
+### Offline username
+
+Choose **Offline username** to pass Prism's official `--offline <username>` launch option. Enter one unique Minecraft username (3–16 letters, numbers, or underscores) per selected instance, and provide a server address.
+
+This mode works only when the destination server is configured to accept offline-mode connections. It does not authenticate players to online-mode servers and is not a replacement for Microsoft authentication. Prism's current development source implements this CLI option; update Prism if the installed release does not recognize it.
 
 ## Build
 
@@ -22,6 +30,7 @@ Requirements: Windows 10/11 x64, Node.js 20+, and npm.
 
 ```bash
 npm install
+npm test
 npm run dist:win
 ```
 
@@ -30,8 +39,8 @@ The installer is written to `dist/`. In GitHub Actions, download the `minecraft-
 ## Limitations
 
 - Prism manages Minecraft versions, files, mods, and account authentication.
+- This app launches existing Prism instances; it does not yet create them automatically.
 - Every simultaneously running game needs a distinct Prism instance.
-- This app does not bypass Microsoft authentication or provide cracked-account access.
 - Per-instance FPS limiting and automatic keyboard input are not implemented yet.
 - Start with one graphical instance on older PCs; several full game windows can exhaust RAM and CPU.
 - Close each Minecraft game window normally to stop it.
