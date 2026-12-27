@@ -15,6 +15,39 @@ function validateServer(value) {
   return server;
 }
 
+function validateOfflineServer(value) {
+  const server = validateServer(value);
+  if (!server) throw new Error("Enter a localhost or private-LAN test server address.");
+  const host = server.replace(/:\d+$/, "").toLowerCase();
+
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) {
+    return server;
+  }
+
+  const octets = host.split(".");
+  if (octets.length !== 4 || octets.some(part => !/^\d{1,3}$/.test(part))) {
+    throw new Error("Offline username mode is restricted to localhost and private-LAN test servers.");
+  }
+
+  const ip = octets.map(Number);
+  if (ip.some(part => part < 0 || part > 255)) {
+    throw new Error("Enter a valid private IPv4 address.");
+  }
+
+  const [a, b] = ip;
+  const isPrivate =
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    a === 127;
+
+  if (!isPrivate) {
+    throw new Error("Offline username mode is restricted to localhost and private-LAN test servers.");
+  }
+
+  return server;
+}
+
 function validateOfflineName(value) {
   const name = String(value || "").trim();
   if (!OFFLINE_NAME_PATTERN.test(name)) {
@@ -35,4 +68,4 @@ function pathSegment(value) {
   return value.replace(/[\\/]/g, "");
 }
 
-module.exports = { validateServer, validateOfflineName, validateInstanceId };
+module.exports = { validateServer, validateOfflineServer, validateOfflineName, validateInstanceId };
