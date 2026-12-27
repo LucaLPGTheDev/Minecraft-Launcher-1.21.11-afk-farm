@@ -1,16 +1,13 @@
 {
-  "name": "minecraft-multi-instance-test-launcher",
-  "version": "0.2.0",
+  "name": "minecraft-multi-instance-launcher",
+  "version": "0.3.0",
   "private": true,
-  "description": "Desktop launcher for controlled Minecraft protocol-client testing on private servers.",
+  "description": "Graphical Minecraft instance manager built on Prism Launcher.",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
     "dist:win": "electron-builder --win nsis --publish never"
-  },
-  "dependencies": {
-    "mineflayer": "^4.31.0"
   },
   "devDependencies": {
     "electron": "^35.0.0",
@@ -19,23 +16,9 @@
   "build": {
     "appId": "com.lucaking.minecraftmultilauncher",
     "productName": "Minecraft Multi-Instance Launcher",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
